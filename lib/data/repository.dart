@@ -33,7 +33,7 @@ class SakeenahRepository {
     ]);
 
     final indexMap = json.decode(results[0]) as Map<String, dynamic>;
-    totalHadithsCount = indexMap['total'] as int;
+    totalHadithsCount = (indexMap['total'] as num).toInt();
     hadithBooks = (indexMap['books'] as List)
         .map((e) => HadithBookMeta.fromJson(e as Map<String, dynamic>))
         .toList();
@@ -82,7 +82,7 @@ class SakeenahRepository {
     prophetStories = (json.decode(results[4]) as List).map((e) {
       final m = e as Map<String, dynamic>;
       return ProphetStory(
-        order: m['order'] as int,
+        order: (m['order'] as num).toInt(),
         name: m['name'] as String,
         title: m['title'] as String,
         surahs: m['surahs'] as String,
@@ -94,7 +94,7 @@ class SakeenahRepository {
     khutab = (json.decode(results[5]) as List).map((e) {
       final m = e as Map<String, dynamic>;
       return KhutbahItem(
-        id: m['id'] as int,
+        id: (m['id'] as num).toInt(),
         type: m['type'] as String,
         title: m['title'] as String,
         summary: m['summary'] as String,
@@ -129,10 +129,10 @@ class SakeenahRepository {
       final m = e as Map<String, dynamic>;
       return HadithItem(
         bookKey: bookKey,
-        number: m['n'] as int,
-        chapterId: m['c'] as int,
+        number: (m['n'] as num).toInt(),
+        chapterId: (m['c'] as num).toInt(),
         fullText: m['t'] as String,
-        isnadSplit: (m['s'] as int?) ?? 0,
+        isnadSplit: (m['s'] as num?)?.toInt() ?? 0,
       );
     }).toList();
 

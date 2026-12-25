@@ -7,7 +7,7 @@ class HadithChapter {
   const HadithChapter({required this.id, required this.title});
 
   factory HadithChapter.fromJson(Map<String, dynamic> j) =>
-      HadithChapter(id: j['id'] as int, title: j['t'] as String);
+      HadithChapter(id: (j['id'] as num).toInt(), title: j['t'] as String);
 }
 
 class HadithBookMeta {
@@ -42,8 +42,8 @@ class HadithBookMeta {
         author: j['author'] as String,
         grade: j['grade'] as String,
         description: j['description'] as String,
-        count: j['count'] as int,
-        chapterCount: j['chapterCount'] as int,
+        count: (j['count'] as num).toInt(),
+        chapterCount: (j['chapterCount'] as num).toInt(),
         file: j['file'] as String,
         chapters: (j['chapters'] as List)
             .map((e) => HadithChapter.fromJson(e as Map<String, dynamic>))
@@ -137,17 +137,17 @@ class DhikrCategory {
   });
 
   factory DhikrCategory.fromJson(Map<String, dynamic> j, {required bool isDua}) {
-    final cid = j['id'] as int;
+    final cid = (j['id'] as num).toInt();
     final ctitle = j['title'] as String;
     final items = (j['items'] as List).map((e) {
       final m = e as Map<String, dynamic>;
       return DhikrItem(
         categoryId: cid,
         categoryTitle: ctitle,
-        id: m['id'] as int,
+        id: (m['id'] as num).toInt(),
         title: m['title'] as String?,
         text: m['text'] as String,
-        count: (m['count'] as int?) ?? 1,
+        count: (m['count'] as num?)?.toInt() ?? 1,
         source: (m['source'] as String?) ?? '',
         isDua: isDua,
       );
