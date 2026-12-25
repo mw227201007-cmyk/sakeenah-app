@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../core/arabic_utils.dart';
@@ -87,7 +88,34 @@ class _HadithScreenState extends State<HadithScreen> {
     });
   }
 
-  void _applyFilter() {
+  static List<int> _searchInIsolate(Map<String, dynamic> args) {
+    final texts = args['texts'] as List<String>;
+    final numbers = args['numbers'] as List<int>;
+    final tokens = args['tokens'] as List<String>;
+    final numQ = args['numQ'] as int?;
+    final matchedIndices = <int>[];
+    for (int i = 0; i < texts.length; i++) {
+      if (numQ != null && numbers[i] == numQ) {
+        matchedIndices.add(i);
+        continue;
+      }
+      final n = ArabicUtils.normalize(texts[i]);
+      bool ok = true;
+      for (final tok in tokens) {
+        if (!n.contains(tok)) {
+          ok = false;
+          break;
+        }
+      }
+      if (ok) matchedIndices.add(i);
+    }
+    return matchedIndices;
+  }
+
+  int _searchGen = 0;
+
+  Future<void> _applyFilter() async {
+    final gen = ++_searchGen;
     final normQ = ArabicUtils.normalize(_query);
     final numQ = int.tryParse(_query.trim());
 
@@ -100,7 +128,7 @@ class _HadithScreenState extends State<HadithScreen> {
     } else {
       final book = _repo.getCachedBook(_selectedBookKey);
       if (book == null) {
-        setState(() => _filtered = []);
+        if (mounted) setState(() => _filtered = []);
         return;
       }
       source = _selectedChapterId == null
@@ -109,28 +137,22 @@ class _HadithScreenState extends State<HadithScreen> {
     }
 
     if (normQ.isEmpty) {
-      setState(() => _filtered = source);
+      if (mounted) setState(() => _filtered = source);
       return;
     }
 
     final tokens = normQ.split(' ').where((t) => t.isNotEmpty).toList();
-    final matched = <HadithItem>[];
-    for (final h in source) {
-      if (numQ != null && h.number == numQ) {
-        matched.add(h);
-        continue;
-      }
-      final n = h.normalized;
-      bool ok = true;
-      for (final tok in tokens) {
-        if (!n.contains(tok)) {
-          ok = false;
-          break;
-        }
-      }
-      if (ok) matched.add(h);
-    }
-    setState(() => _filtered = matched);
+    final matchedIdx = await compute(_searchInIsolate, {
+      'texts': source.map((h) => h.fullText).toList(),
+      'numbers': source.map((h) => h.number).toList(),
+      'tokens': tokens,
+      'numQ': numQ,
+    });
+
+    if (!mounted || gen != _searchGen) return;
+    setState(() {
+      _filtered = [for (final i in matchedIdx) source[i]];
+    });
   }
 
   void _openChapterPicker() {
@@ -473,7 +495,7 @@ class _HadithScreenState extends State<HadithScreen> {
                                           ),
                                         ),
                                         const SizedBox(height: 4),
-                                        SelectableText(
+                                        Text(
                                           h.isnadText,
                                           style: TextStyle(
                                             fontFamily: 'Amiri',
@@ -488,7 +510,7 @@ class _HadithScreenState extends State<HadithScreen> {
                                 ],
 
                                 // Matn (or full text when not split)
-                                SelectableText(
+                                Text(
                                   h.hasSplitIsnad ? h.matnText : h.fullText,
                                   style: TextStyle(
                                     fontFamily: 'Amiri',
