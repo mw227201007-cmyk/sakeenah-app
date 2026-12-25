@@ -219,7 +219,11 @@ class ProphetStory {
   final String name;
   final String title;
   final String surahs;
-  final String summary;
+  final String lineage;
+  final String beforeMission;
+  final String revelation;
+  final String duringMission;
+  final String afterMission;
   final String lessons;
   String? _normalized;
 
@@ -228,18 +232,23 @@ class ProphetStory {
     required this.name,
     required this.title,
     required this.surahs,
-    required this.summary,
+    required this.lineage,
+    required this.beforeMission,
+    required this.revelation,
+    required this.duringMission,
+    required this.afterMission,
     required this.lessons,
   });
 
-  String get normalized =>
-      _normalized ??= ArabicUtils.normalize('$name $title $surahs $summary $lessons');
+  String get normalized => _normalized ??= ArabicUtils.normalize(
+      '$name $title $surahs $lineage $beforeMission $revelation $duringMission $afterMission $lessons');
 }
 
 class KhutbahItem {
   final int id;
   final String type; // 'جمعة' or 'عيد'
   final String title;
+  final String scholar;
   final String summary;
   final String first;
   final String second;
@@ -249,12 +258,13 @@ class KhutbahItem {
     required this.id,
     required this.type,
     required this.title,
+    required this.scholar,
     required this.summary,
     required this.first,
     required this.second,
   });
 
   String get normalized =>
-      _normalized ??= ArabicUtils.normalize('$type $title $summary $first $second');
+      _normalized ??= ArabicUtils.normalize('$type $title $scholar $summary $first $second');
 }
 

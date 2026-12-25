@@ -112,7 +112,7 @@ class _GlobalSearchSheetState extends State<_GlobalSearchSheet> {
     // 4. Prophets
     for (final p in repo.prophetStories) {
       if (matches(p.normalized)) {
-        results.add(_SearchHit(section: 'قصص الأنبياء', title: p.name, text: p.summary));
+        results.add(_SearchHit(section: 'قصص الأنبياء', title: p.name, text: p.duringMission));
       }
     }
 

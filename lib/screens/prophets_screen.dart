@@ -161,31 +161,12 @@ class _ProphetDetailPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 14),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      'ملخص القصة',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: cs.primary),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      story.summary,
-                      style: TextStyle(
-                        fontFamily: 'Amiri',
-                        fontSize: appState.textScale,
-                        height: 1.95,
-                        color: cs.onSurface,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
+            if (story.lineage.isNotEmpty) _stageCard(context, 'النسب الشريف', story.lineage),
+            if (story.beforeMission.isNotEmpty) _stageCard(context, 'حاله وحال قومه قبل الرسالة', story.beforeMission),
+            if (story.revelation.isNotEmpty) _stageCard(context, 'كيف أتته الرسالة والوحي', story.revelation),
+            _stageCard(context, 'أثناء الدعوة ومواقف القوم', story.duringMission),
+            if (story.afterMission.isNotEmpty) _stageCard(context, 'العاقبة وما بعد الدعوة', story.afterMission),
+            const SizedBox(height: 4),
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -209,6 +190,32 @@ class _ProphetDetailPage extends StatelessWidget {
                     style: TextStyle(fontSize: 13.5, height: 1.7, color: cs.onSurface.withValues(alpha: 0.88)),
                   ),
                 ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _stageCard(BuildContext context, String heading, String body) {
+    final cs = Theme.of(context).colorScheme;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 10),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(heading, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: cs.primary)),
+            const SizedBox(height: 8),
+            Text(
+              body,
+              style: TextStyle(
+                fontFamily: 'Naskh',
+                fontSize: appState.textScale,
+                height: 1.95,
+                color: cs.onSurface,
               ),
             ),
           ],

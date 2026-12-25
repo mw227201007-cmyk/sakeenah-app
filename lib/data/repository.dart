@@ -86,7 +86,11 @@ class SakeenahRepository {
         name: m['name'] as String,
         title: m['title'] as String,
         surahs: m['surahs'] as String,
-        summary: m['summary'] as String,
+        lineage: (m['lineage'] as String?) ?? '',
+        beforeMission: (m['before_mission'] as String?) ?? '',
+        revelation: (m['revelation'] as String?) ?? '',
+        duringMission: (m['during_mission'] as String?) ?? (m['summary'] as String? ?? ''),
+        afterMission: (m['after_mission'] as String?) ?? '',
         lessons: m['lessons'] as String,
       );
     }).toList();
@@ -97,6 +101,7 @@ class SakeenahRepository {
         id: (m['id'] as num).toInt(),
         type: m['type'] as String,
         title: m['title'] as String,
+        scholar: (m['scholar'] as String?) ?? '',
         summary: m['summary'] as String,
         first: m['first'] as String,
         second: m['second'] as String,

@@ -200,7 +200,7 @@ class _HomeShellState extends State<HomeShell> {
           ),
         ],
       ),
-      body: screens[_index],
+      body: SafeArea(child: screens[_index]),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),
