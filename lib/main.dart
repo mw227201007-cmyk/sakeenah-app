@@ -10,12 +10,89 @@ import 'screens/hadith_screen.dart';
 import 'screens/prophets_screen.dart';
 import 'screens/settings_favorites_sheet.dart';
 
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  final appState = AppState();
-  await appState.init();
-  await SakeenahRepository.instance.ensureCoreLoaded();
-  runApp(SakeenahApp(appState: appState));
+  runApp(const _BootstrapApp());
+}
+
+class _BootstrapApp extends StatefulWidget {
+  const _BootstrapApp();
+
+  @override
+  State<_BootstrapApp> createState() => _BootstrapAppState();
+}
+
+class _BootstrapAppState extends State<_BootstrapApp> {
+  final AppState _appState = AppState();
+  bool _ready = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _init();
+  }
+
+  Future<void> _init() async {
+    try {
+      await _appState.init();
+      await SakeenahRepository.instance.ensureCoreLoaded();
+      if (mounted) setState(() => _ready = true);
+    } catch (e) {
+      if (mounted) setState(() => _error = e.toString());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_ready) {
+      return MaterialApp(
+        title: 'من أقوال الرسول',
+        debugShowCheckedModeBanner: false,
+        theme: SakeenahTheme.light(),
+        darkTheme: SakeenahTheme.dark(),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Scaffold(
+            body: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 72,
+                      height: 72,
+                      decoration: BoxDecoration(
+                        color: SakeenahTheme.emerald,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: const Icon(Icons.nights_stay_rounded, color: SakeenahTheme.goldLight, size: 38),
+                    ),
+                    const SizedBox(height: 18),
+                    const Text(
+                      'من أقوال الرسول',
+                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 14),
+                    if (_error != null)
+                      Text('حدث خطأ أثناء التحميل: $_error', textAlign: TextAlign.center)
+                    else
+                      const SizedBox(
+                        width: 28,
+                        height: 28,
+                        child: CircularProgressIndicator(strokeWidth: 2.8),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    return SakeenahApp(appState: _appState);
+  }
 }
 
 class SakeenahApp extends StatelessWidget {
@@ -28,7 +105,7 @@ class SakeenahApp extends StatelessWidget {
       listenable: appState,
       builder: (_, __) {
         return MaterialApp(
-          title: 'سكينة',
+          title: 'من أقوال الرسول',
           debugShowCheckedModeBanner: false,
           theme: SakeenahTheme.light(),
           darkTheme: SakeenahTheme.dark(),
@@ -61,7 +138,7 @@ class _HomeShellState extends State<HomeShell> {
     'الأحاديث الصحيحة',
     'الأدعية المأثورة',
     'الأذكار والسبحة',
-    'الفقه الميسّر',
+    'الفقه والخطب',
     'قصص الأنبياء',
   ];
 
@@ -90,15 +167,18 @@ class _HomeShellState extends State<HomeShell> {
               child: const Icon(Icons.nights_stay_rounded, color: SakeenahTheme.goldLight, size: 19),
             ),
             const SizedBox(width: 10),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(_titles[_index], style: const TextStyle(fontSize: 17.5, fontWeight: FontWeight.w700)),
-                Text(
-                  'من أقوال الرسول • بدون إنترنت',
-                  style: TextStyle(fontSize: 11, color: cs.onSurface.withValues(alpha: 0.6), fontWeight: FontWeight.w500),
-                ),
-              ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(_titles[_index], style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700), overflow: TextOverflow.ellipsis),
+                  Text(
+                    'من أقوال الرسول • بدون إنترنت',
+                    style: TextStyle(fontSize: 11, color: cs.onSurface.withValues(alpha: 0.6), fontWeight: FontWeight.w500),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
             ),
           ],
         ),
