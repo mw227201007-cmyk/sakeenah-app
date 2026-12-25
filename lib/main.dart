@@ -5,6 +5,7 @@ import 'data/repository.dart';
 import 'screens/adhkar_screen.dart';
 import 'screens/duas_screen.dart';
 import 'screens/fiqh_screen.dart';
+import 'screens/global_search_sheet.dart';
 import 'screens/hadith_screen.dart';
 import 'screens/prophets_screen.dart';
 import 'screens/settings_favorites_sheet.dart';
@@ -94,7 +95,7 @@ class _HomeShellState extends State<HomeShell> {
               children: [
                 Text(_titles[_index], style: const TextStyle(fontSize: 17.5, fontWeight: FontWeight.w700)),
                 Text(
-                  'سكينة • يعمل بدون إنترنت',
+                  'من أقوال الرسول • بدون إنترنت',
                   style: TextStyle(fontSize: 11, color: cs.onSurface.withValues(alpha: 0.6), fontWeight: FontWeight.w500),
                 ),
               ],
@@ -102,6 +103,11 @@ class _HomeShellState extends State<HomeShell> {
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: 'بحث شامل في كل الأقسام',
+            icon: const Icon(Icons.search_rounded),
+            onPressed: () => showGlobalSearchSheet(context, widget.appState),
+          ),
           IconButton(
             tooltip: 'المفضلة',
             icon: const Icon(Icons.bookmark_border_rounded),

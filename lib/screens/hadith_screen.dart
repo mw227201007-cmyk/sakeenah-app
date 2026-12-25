@@ -498,6 +498,7 @@ class _HadithScreenState extends State<HadithScreen> {
                                         const SizedBox(height: 4),
                                         ProphetHighlightedText(
                                           h.isnadText,
+                                          highlightQuery: _query,
                                           style: TextStyle(
                                             fontSize: (widget.appState.textScale - 3).clamp(15, 24),
                                             height: 1.75,
@@ -512,6 +513,7 @@ class _HadithScreenState extends State<HadithScreen> {
                                 // Matn (or full text when not split)
                                 ProphetHighlightedText(
                                   h.hasSplitIsnad ? h.matnText : h.fullText,
+                                  highlightQuery: _query,
                                   style: TextStyle(
                                     fontSize: widget.appState.textScale,
                                     height: 1.9,
