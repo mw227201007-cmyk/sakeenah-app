@@ -16,6 +16,7 @@ class SakeenahRepository {
   List<DhikrCategory> duaCategories = [];
   FiqhGuide? fiqhGuide;
   List<ProphetStory> prophetStories = [];
+  List<KhutbahItem> khutab = [];
 
   bool _coreLoaded = false;
 
@@ -28,6 +29,7 @@ class SakeenahRepository {
       rootBundle.loadString('assets/data/duas.json'),
       rootBundle.loadString('assets/data/fiqh_guide.json'),
       rootBundle.loadString('assets/data/prophets_stories.json'),
+      rootBundle.loadString('assets/data/khutab.json'),
     ]);
 
     final indexMap = json.decode(results[0]) as Map<String, dynamic>;
@@ -86,6 +88,18 @@ class SakeenahRepository {
         surahs: m['surahs'] as String,
         summary: m['summary'] as String,
         lessons: m['lessons'] as String,
+      );
+    }).toList();
+
+    khutab = (json.decode(results[5]) as List).map((e) {
+      final m = e as Map<String, dynamic>;
+      return KhutbahItem(
+        id: m['id'] as int,
+        type: m['type'] as String,
+        title: m['title'] as String,
+        summary: m['summary'] as String,
+        first: m['first'] as String,
+        second: m['second'] as String,
       );
     }).toList();
 

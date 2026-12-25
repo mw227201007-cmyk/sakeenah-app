@@ -236,3 +236,25 @@ class ProphetStory {
       _normalized ??= ArabicUtils.normalize('$name $title $surahs $summary $lessons');
 }
 
+class KhutbahItem {
+  final int id;
+  final String type; // 'جمعة' or 'عيد'
+  final String title;
+  final String summary;
+  final String first;
+  final String second;
+  String? _normalized;
+
+  KhutbahItem({
+    required this.id,
+    required this.type,
+    required this.title,
+    required this.summary,
+    required this.first,
+    required this.second,
+  });
+
+  String get normalized =>
+      _normalized ??= ArabicUtils.normalize('$type $title $summary $first $second');
+}
+

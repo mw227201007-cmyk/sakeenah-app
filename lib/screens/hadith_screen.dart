@@ -7,6 +7,7 @@ import '../core/theme.dart';
 import '../data/app_state.dart';
 import '../data/models.dart';
 import '../data/repository.dart';
+import '../widgets/prophet_text.dart';
 
 class HadithScreen extends StatefulWidget {
   final AppState appState;
@@ -495,10 +496,9 @@ class _HadithScreenState extends State<HadithScreen> {
                                           ),
                                         ),
                                         const SizedBox(height: 4),
-                                        Text(
+                                        ProphetHighlightedText(
                                           h.isnadText,
                                           style: TextStyle(
-                                            fontFamily: 'Amiri',
                                             fontSize: (widget.appState.textScale - 3).clamp(15, 24),
                                             height: 1.75,
                                             color: cs.onSurface.withValues(alpha: 0.85),
@@ -510,10 +510,9 @@ class _HadithScreenState extends State<HadithScreen> {
                                 ],
 
                                 // Matn (or full text when not split)
-                                Text(
+                                ProphetHighlightedText(
                                   h.hasSplitIsnad ? h.matnText : h.fullText,
                                   style: TextStyle(
-                                    fontFamily: 'Amiri',
                                     fontSize: widget.appState.textScale,
                                     height: 1.9,
                                     color: cs.onSurface,
