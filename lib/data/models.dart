@@ -213,3 +213,26 @@ class FiqhGuide {
     required this.sections,
   });
 }
+
+class ProphetStory {
+  final int order;
+  final String name;
+  final String title;
+  final String surahs;
+  final String summary;
+  final String lessons;
+  String? _normalized;
+
+  ProphetStory({
+    required this.order,
+    required this.name,
+    required this.title,
+    required this.surahs,
+    required this.summary,
+    required this.lessons,
+  });
+
+  String get normalized =>
+      _normalized ??= ArabicUtils.normalize('$name $title $surahs $summary $lessons');
+}
+

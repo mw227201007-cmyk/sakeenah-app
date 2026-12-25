@@ -6,6 +6,7 @@ import 'screens/adhkar_screen.dart';
 import 'screens/duas_screen.dart';
 import 'screens/fiqh_screen.dart';
 import 'screens/hadith_screen.dart';
+import 'screens/prophets_screen.dart';
 import 'screens/settings_favorites_sheet.dart';
 
 Future<void> main() async {
@@ -60,6 +61,7 @@ class _HomeShellState extends State<HomeShell> {
     'الأدعية المأثورة',
     'الأذكار والسبحة',
     'الفقه الميسّر',
+    'قصص الأنبياء',
   ];
 
   @override
@@ -70,6 +72,7 @@ class _HomeShellState extends State<HomeShell> {
       DuasScreen(appState: widget.appState),
       AdhkarScreen(appState: widget.appState),
       FiqhScreen(appState: widget.appState),
+      ProphetsScreen(appState: widget.appState),
     ];
 
     return Scaffold(
@@ -138,6 +141,11 @@ class _HomeShellState extends State<HomeShell> {
             icon: Icon(Icons.mosque_outlined),
             selectedIcon: Icon(Icons.mosque_rounded),
             label: 'الفقه',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.history_edu_outlined),
+            selectedIcon: Icon(Icons.history_edu_rounded),
+            label: 'الأنبياء',
           ),
         ],
       ),

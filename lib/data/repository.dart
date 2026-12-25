@@ -15,6 +15,7 @@ class SakeenahRepository {
   List<DhikrCategory> adhkarCategories = [];
   List<DhikrCategory> duaCategories = [];
   FiqhGuide? fiqhGuide;
+  List<ProphetStory> prophetStories = [];
 
   bool _coreLoaded = false;
 
@@ -26,6 +27,7 @@ class SakeenahRepository {
       rootBundle.loadString('assets/data/adhkar.json'),
       rootBundle.loadString('assets/data/duas.json'),
       rootBundle.loadString('assets/data/fiqh_guide.json'),
+      rootBundle.loadString('assets/data/prophets_stories.json'),
     ]);
 
     final indexMap = json.decode(results[0]) as Map<String, dynamic>;
@@ -74,6 +76,18 @@ class SakeenahRepository {
         );
       }).toList(),
     );
+
+    prophetStories = (json.decode(results[4]) as List).map((e) {
+      final m = e as Map<String, dynamic>;
+      return ProphetStory(
+        order: m['order'] as int,
+        name: m['name'] as String,
+        title: m['title'] as String,
+        surahs: m['surahs'] as String,
+        summary: m['summary'] as String,
+        lessons: m['lessons'] as String,
+      );
+    }).toList();
 
     _coreLoaded = true;
   }
