@@ -60,9 +60,12 @@ class _AudioCenterScreenState extends State<AudioCenterScreen> {
     }
   }
 
-  Future<void> _previewSound(String label) async {
+  Future<void> _previewSound(String label, String spokenText) async {
     try {
-      await _channel.invokeMethod('playPreviewTone');
+      final spoke = await _channel.invokeMethod<bool>('speakArabic', {'text': spokenText}) ?? false;
+      if (!spoke) {
+        await _channel.invokeMethod('playPreviewTone');
+      }
     } catch (_) {}
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -153,7 +156,10 @@ class _AudioCenterScreenState extends State<AudioCenterScreen> {
                     trailing: IconButton(
                       tooltip: 'معاينة الصوت',
                       icon: Icon(Icons.play_circle_outline_rounded, color: cs.primary),
-                      onPressed: () => _previewSound(m['name']!),
+                      onPressed: () => _previewSound(
+                        m['name']!,
+                        'الله أكبر الله أكبر، أشهد أن لا إله إلا الله، أشهد أن محمداً رسول الله',
+                      ),
                     ),
                     onTap: () => setState(() => _selectedMuezzin = m['id']!),
                   ),
@@ -169,7 +175,7 @@ class _AudioCenterScreenState extends State<AudioCenterScreen> {
                       title: const Text('صوت تنبيه الأذكار'),
                       trailing: IconButton(
                         icon: Icon(Icons.play_circle_outline_rounded, color: cs.primary),
-                        onPressed: () => _previewSound('تنبيه الأذكار'),
+                        onPressed: () => _previewSound('تنبيه الأذكار', 'سبحان الله وبحمده، سبحان الله العظيم'),
                       ),
                     ),
                     const Divider(height: 1),
@@ -177,7 +183,7 @@ class _AudioCenterScreenState extends State<AudioCenterScreen> {
                       title: const Text('صوت تذكير الصلاة على النبي ﷺ'),
                       trailing: IconButton(
                         icon: Icon(Icons.play_circle_outline_rounded, color: cs.primary),
-                        onPressed: () => _previewSound('تذكير الصلاة على النبي ﷺ'),
+                        onPressed: () => _previewSound('تذكير الصلاة على النبي ﷺ', 'اللهم صل وسلم على نبينا محمد'),
                       ),
                     ),
                   ],

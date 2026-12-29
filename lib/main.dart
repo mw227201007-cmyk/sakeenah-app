@@ -134,6 +134,7 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
+  final List<Widget?> _tabCache = List<Widget?>.filled(6, null);
 
   static const _titles = [
     'الرئيسية',
@@ -144,20 +145,24 @@ class _HomeShellState extends State<HomeShell> {
     'قصص الأنبياء',
   ];
 
+  Widget _buildTab(int i) {
+    return _tabCache[i] ??= switch (i) {
+      0 => DashboardScreen(
+          appState: widget.appState,
+          onNavigateTab: (t) => setState(() => _index = t),
+        ),
+      1 => HadithScreen(appState: widget.appState),
+      2 => DuasScreen(appState: widget.appState),
+      3 => AdhkarScreen(appState: widget.appState),
+      4 => FiqhScreen(appState: widget.appState),
+      _ => ProphetsScreen(appState: widget.appState),
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final screens = [
-      DashboardScreen(
-        appState: widget.appState,
-        onNavigateTab: (i) => setState(() => _index = i),
-      ),
-      HadithScreen(appState: widget.appState),
-      DuasScreen(appState: widget.appState),
-      AdhkarScreen(appState: widget.appState),
-      FiqhScreen(appState: widget.appState),
-      ProphetsScreen(appState: widget.appState),
-    ];
+    _buildTab(_index);
 
     return Scaffold(
       appBar: AppBar(
@@ -206,7 +211,18 @@ class _HomeShellState extends State<HomeShell> {
           ),
         ],
       ),
-      body: SafeArea(child: screens[_index]),
+      body: SafeArea(
+        child: Stack(
+          children: [
+            for (int i = 0; i < 6; i++)
+              if (_tabCache[i] != null)
+                Offstage(
+                  offstage: _index != i,
+                  child: _tabCache[i]!,
+                ),
+          ],
+        ),
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),
