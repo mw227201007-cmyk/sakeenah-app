@@ -9,8 +9,11 @@ import '../data/app_state.dart';
 import '../services/notification_service.dart';
 import '../services/prayer_service.dart';
 import 'adhan_screen.dart';
+import 'audio_center_screen.dart';
 import 'qibla_hijri_screen.dart';
 import 'quran_screen.dart';
+import 'reminders_screen.dart';
+import 'support_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   final AppState appState;
@@ -450,6 +453,27 @@ class _DashboardScreenState extends State<DashboardScreen> {
               title: 'قصص الأنبياء',
               subtitle: '25 نبياً بالتفصيل',
               onTap: () => widget.onNavigateTab(5),
+            ),
+            _quickCard(
+              context,
+              icon: Icons.notifications_active_rounded,
+              title: 'التنبيهات والتذكيرات',
+              subtitle: 'الصلوات والأذكار والنبي ﷺ',
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => RemindersScreen(city: _city))),
+            ),
+            _quickCard(
+              context,
+              icon: Icons.graphic_eq_rounded,
+              title: 'مركز الصوتيات',
+              subtitle: 'المؤذنون ومستوى الصوت',
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AudioCenterScreen())),
+            ),
+            _quickCard(
+              context,
+              icon: Icons.support_agent_rounded,
+              title: 'الدعم الفني',
+              subtitle: 'إرسال مشكلة أو اقتراح',
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SupportScreen())),
             ),
           ],
         ),
