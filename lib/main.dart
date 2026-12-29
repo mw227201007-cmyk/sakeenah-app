@@ -3,6 +3,7 @@ import 'core/theme.dart';
 import 'data/app_state.dart';
 import 'data/repository.dart';
 import 'screens/adhkar_screen.dart';
+import 'screens/dashboard_screen.dart';
 import 'screens/duas_screen.dart';
 import 'screens/fiqh_screen.dart';
 import 'screens/global_search_sheet.dart';
@@ -135,6 +136,7 @@ class _HomeShellState extends State<HomeShell> {
   int _index = 0;
 
   static const _titles = [
+    'الرئيسية',
     'الأحاديث الصحيحة',
     'الأدعية المأثورة',
     'الأذكار والسبحة',
@@ -146,6 +148,10 @@ class _HomeShellState extends State<HomeShell> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final screens = [
+      DashboardScreen(
+        appState: widget.appState,
+        onNavigateTab: (i) => setState(() => _index = i),
+      ),
       HadithScreen(appState: widget.appState),
       DuasScreen(appState: widget.appState),
       AdhkarScreen(appState: widget.appState),
@@ -205,6 +211,11 @@ class _HomeShellState extends State<HomeShell> {
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),
         destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home_rounded),
+            label: 'الرئيسية',
+          ),
           NavigationDestination(
             icon: Icon(Icons.menu_book_outlined),
             selectedIcon: Icon(Icons.menu_book_rounded),
