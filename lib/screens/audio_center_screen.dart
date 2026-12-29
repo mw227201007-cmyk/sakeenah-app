@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../core/theme.dart';
 
@@ -10,10 +11,13 @@ class AudioCenterScreen extends StatefulWidget {
 }
 
 class _AudioCenterScreenState extends State<AudioCenterScreen> {
+  static const _channel = MethodChannel('com.sakeenah.sakeenah_app/native');
   String _selectedMuezzin = 'makkah';
   String _fajrMuezzin = 'madinah';
   double _volume = 0.85;
   bool _respectSilent = true;
+  bool _flipToMute = true;
+  bool _volumeKeyToMute = true;
 
   static const _muezzins = [
     {'id': 'makkah', 'name': 'أذان المسجد الحرام', 'desc': 'الشيخ علي أحمد ملا / نداء الحرم المكي'},
@@ -36,6 +40,8 @@ class _AudioCenterScreenState extends State<AudioCenterScreen> {
       _fajrMuezzin = p.getString('audio_fajr') ?? 'madinah';
       _volume = p.getDouble('audio_volume') ?? 0.85;
       _respectSilent = p.getBool('audio_respect_silent') ?? true;
+      _flipToMute = p.getBool('audio_flip_mute') ?? true;
+      _volumeKeyToMute = p.getBool('audio_vol_mute') ?? true;
     });
   }
 
@@ -45,9 +51,22 @@ class _AudioCenterScreenState extends State<AudioCenterScreen> {
     await p.setString('audio_fajr', _fajrMuezzin);
     await p.setDouble('audio_volume', _volume);
     await p.setBool('audio_respect_silent', _respectSilent);
+    await p.setBool('audio_flip_mute', _flipToMute);
+    await p.setBool('audio_vol_mute', _volumeKeyToMute);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('تم حفظ إعدادات الصوتيات والمؤذنين')),
+      );
+    }
+  }
+
+  Future<void> _previewSound(String label) async {
+    try {
+      await _channel.invokeMethod('playPreviewTone');
+    } catch (_) {}
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('معاينة: $label'), duration: const Duration(milliseconds: 1200)),
       );
     }
   }
@@ -99,12 +118,26 @@ class _AudioCenterScreenState extends State<AudioCenterScreen> {
                         value: _respectSilent,
                         onChanged: (v) => setState(() => _respectSilent = v),
                       ),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('قلب الهاتف لكتم الأذان والأذكار'),
+                        subtitle: const Text('يكتم صوت الأذان أو الذكر فقط عند قلب الهاتف لأسفل'),
+                        value: _flipToMute,
+                        onChanged: (v) => setState(() => _flipToMute = v),
+                      ),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('زر الصوت لكتم الأذان والأذكار والصلاة على النبي ﷺ'),
+                        subtitle: const Text('الضغط على زر خفض/رفع الصوت يكتم التنبيه فوراً'),
+                        value: _volumeKeyToMute,
+                        onChanged: (v) => setState(() => _volumeKeyToMute = v),
+                      ),
                     ],
                   ),
                 ),
               ),
               const SizedBox(height: 14),
-              Text('صوت الأذان العام', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5, color: cs.primary)),
+              Text('صوت الأذان العام (اضغط ▶ للمعاينة)', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5, color: cs.primary)),
               const SizedBox(height: 8),
               ..._muezzins.map((m) {
                 final sel = _selectedMuezzin == m['id'];
@@ -117,10 +150,39 @@ class _AudioCenterScreenState extends State<AudioCenterScreen> {
                     ),
                     title: Text(m['name']!, style: const TextStyle(fontWeight: FontWeight.w700)),
                     subtitle: Text(m['desc']!, style: const TextStyle(fontSize: 12)),
+                    trailing: IconButton(
+                      tooltip: 'معاينة الصوت',
+                      icon: Icon(Icons.play_circle_outline_rounded, color: cs.primary),
+                      onPressed: () => _previewSound(m['name']!),
+                    ),
                     onTap: () => setState(() => _selectedMuezzin = m['id']!),
                   ),
                 );
               }),
+              const SizedBox(height: 14),
+              Text('معاينة أصوات الأذكار والصلاة على النبي ﷺ', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5, color: cs.primary)),
+              const SizedBox(height: 8),
+              Card(
+                child: Column(
+                  children: [
+                    ListTile(
+                      title: const Text('صوت تنبيه الأذكار'),
+                      trailing: IconButton(
+                        icon: Icon(Icons.play_circle_outline_rounded, color: cs.primary),
+                        onPressed: () => _previewSound('تنبيه الأذكار'),
+                      ),
+                    ),
+                    const Divider(height: 1),
+                    ListTile(
+                      title: const Text('صوت تذكير الصلاة على النبي ﷺ'),
+                      trailing: IconButton(
+                        icon: Icon(Icons.play_circle_outline_rounded, color: cs.primary),
+                        onPressed: () => _previewSound('تذكير الصلاة على النبي ﷺ'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: 14),
               Text('صوت أذان الفجر المخصص', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5, color: cs.primary)),
               const SizedBox(height: 8),

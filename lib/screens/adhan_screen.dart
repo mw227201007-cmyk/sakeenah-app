@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../core/theme.dart';
 
 class AdhanScreen extends StatefulWidget {
@@ -24,9 +25,18 @@ class _AdhanScreenState extends State<AdhanScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
+    return KeyboardListener(
+      focusNode: FocusNode()..requestFocus(),
+      onKeyEvent: (event) {
+        if (event is KeyDownEvent &&
+            (event.logicalKey == LogicalKeyboardKey.audioVolumeDown ||
+                event.logicalKey == LogicalKeyboardKey.audioVolumeUp)) {
+          setState(() => _muted = true);
+        }
+      },
+      child: Directionality(
+        textDirection: TextDirection.rtl,
+        child: Scaffold(
         body: Container(
           width: double.infinity,
           decoration: const BoxDecoration(
@@ -135,6 +145,7 @@ class _AdhanScreenState extends State<AdhanScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 }

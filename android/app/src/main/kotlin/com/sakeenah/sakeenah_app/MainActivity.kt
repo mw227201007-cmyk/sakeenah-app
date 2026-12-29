@@ -53,6 +53,16 @@ class MainActivity : FlutterActivity() {
                     prefs.apply()
                     result.success(true)
                 }
+                "playPreviewTone" -> {
+                    try {
+                        val uri = android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION)
+                        val r = android.media.RingtoneManager.getRingtone(applicationContext, uri)
+                        r?.play()
+                        result.success(true)
+                    } catch (e: Exception) {
+                        result.success(false)
+                    }
+                }
                 else -> result.notImplemented()
             }
         }
