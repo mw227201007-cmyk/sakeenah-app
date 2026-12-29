@@ -1,3 +1,4 @@
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -12,12 +13,16 @@ class AudioCenterScreen extends StatefulWidget {
 
 class _AudioCenterScreenState extends State<AudioCenterScreen> {
   static const _channel = MethodChannel('com.sakeenah.sakeenah_app/native');
+  final AudioPlayer _player = AudioPlayer();
   String _selectedMuezzin = 'makkah';
   String _fajrMuezzin = 'madinah';
   double _volume = 0.85;
   bool _respectSilent = true;
   bool _flipToMute = true;
   bool _volumeKeyToMute = true;
+  String? _customAdhanPath;
+  String? _customAdhkarPath;
+  String? _customSalawatPath;
 
   static const _muezzins = [
     {'id': 'makkah', 'name': 'أذان المسجد الحرام', 'desc': 'الشيخ علي أحمد ملا / نداء الحرم المكي'},
@@ -60,10 +65,39 @@ class _AudioCenterScreenState extends State<AudioCenterScreen> {
     }
   }
 
-  Future<void> _previewSound(String label, String spokenText) async {
+  @override
+  void dispose() {
+    _player.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickCustomAudio(String prefKey, String label) async {
     try {
-      final spoke = await _channel.invokeMethod<bool>('speakArabic', {'text': spokenText}) ?? false;
-      if (!spoke) {
+      final uri = await _channel.invokeMethod<String>('pickAudioFile');
+      if (uri != null && uri.isNotEmpty) {
+        final p = await SharedPreferences.getInstance();
+        await p.setString(prefKey, uri);
+        if (mounted) {
+          setState(() {
+            if (prefKey == 'custom_adhan_uri') _customAdhanPath = uri;
+            if (prefKey == 'custom_adhkar_uri') _customAdhkarPath = uri;
+            if (prefKey == 'custom_salawat_uri') _customSalawatPath = uri;
+          });
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('تم اختيار ملف صوتي حقيقي لـ: $label')),
+          );
+        }
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _previewSound(String label, String spokenText, {String? customUri}) async {
+    try {
+      await _player.stop();
+      await _player.setVolume(_volume);
+      if (customUri != null && customUri.isNotEmpty) {
+        await _player.play(UrlSource(customUri));
+      } else {
         await _channel.invokeMethod('playPreviewTone');
       }
     } catch (_) {}
@@ -184,6 +218,71 @@ class _AudioCenterScreenState extends State<AudioCenterScreen> {
                       trailing: IconButton(
                         icon: Icon(Icons.play_circle_outline_rounded, color: cs.primary),
                         onPressed: () => _previewSound('تذكير الصلاة على النبي ﷺ', 'اللهم صل وسلم على نبينا محمد'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text('إضافة صوتيات مشايخ حقيقية من الهاتف (MP3 / M4A / WAV)', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: cs.primary)),
+              const SizedBox(height: 8),
+              Card(
+                child: Column(
+                  children: [
+                    ListTile(
+                      title: const Text('ملف الأذان الكامل (صوت شيخ حقيقي)'),
+                      subtitle: Text(_customAdhanPath == null ? 'لم يتم اختيار ملف بعد' : 'تم اختيار ملف صوتي ✓', style: const TextStyle(fontSize: 12)),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (_customAdhanPath != null)
+                            IconButton(
+                              icon: Icon(Icons.play_circle_outline_rounded, color: cs.primary),
+                              onPressed: () => _previewSound('الأذان الكامل', '', customUri: _customAdhanPath),
+                            ),
+                          IconButton(
+                            icon: const Icon(Icons.folder_open_rounded),
+                            onPressed: () => _pickCustomAudio('custom_adhan_uri', 'الأذان الكامل'),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Divider(height: 1),
+                    ListTile(
+                      title: const Text('ملف الأذكار (صوت شيخ حقيقي)'),
+                      subtitle: Text(_customAdhkarPath == null ? 'لم يتم اختيار ملف بعد' : 'تم اختيار ملف صوتي ✓', style: const TextStyle(fontSize: 12)),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (_customAdhkarPath != null)
+                            IconButton(
+                              icon: Icon(Icons.play_circle_outline_rounded, color: cs.primary),
+                              onPressed: () => _previewSound('الأذكار', '', customUri: _customAdhkarPath),
+                            ),
+                          IconButton(
+                            icon: const Icon(Icons.folder_open_rounded),
+                            onPressed: () => _pickCustomAudio('custom_adhkar_uri', 'الأذكار'),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Divider(height: 1),
+                    ListTile(
+                      title: const Text('ملف الصلاة على النبي ﷺ (صوت حقيقي)'),
+                      subtitle: Text(_customSalawatPath == null ? 'لم يتم اختيار ملف بعد' : 'تم اختيار ملف صوتي ✓', style: const TextStyle(fontSize: 12)),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (_customSalawatPath != null)
+                            IconButton(
+                              icon: Icon(Icons.play_circle_outline_rounded, color: cs.primary),
+                              onPressed: () => _previewSound('الصلاة على النبي ﷺ', '', customUri: _customSalawatPath),
+                            ),
+                          IconButton(
+                            icon: const Icon(Icons.folder_open_rounded),
+                            onPressed: () => _pickCustomAudio('custom_salawat_uri', 'الصلاة على النبي ﷺ'),
+                          ),
+                        ],
                       ),
                     ),
                   ],

@@ -15,6 +15,8 @@ class MainActivity : FlutterActivity(), TextToSpeech.OnInitListener {
     private val channelName = "com.sakeenah.sakeenah_app/native"
     private var tts: TextToSpeech? = null
     private var ttsReady = false
+    private var pendingAudioResult: MethodChannel.Result? = null
+    private val reqPickAudio = 4012
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -99,7 +101,32 @@ class MainActivity : FlutterActivity(), TextToSpeech.OnInitListener {
                     tts?.stop()
                     result.success(true)
                 }
+                "pickAudioFile" -> {
+                    pendingAudioResult = result
+                    val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "audio/*"
+                    }
+                    startActivityForResult(intent, reqPickAudio)
+                }
                 else -> result.notImplemented()
+            }
+        }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == reqPickAudio) {
+            val res = pendingAudioResult
+            pendingAudioResult = null
+            if (resultCode == RESULT_OK && data?.data != null) {
+                val uri = data.data!!
+                try {
+                    contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                } catch (_: Exception) {}
+                res?.success(uri.toString())
+            } else {
+                res?.success(null)
             }
         }
     }
